@@ -216,9 +216,9 @@ export default function Signup({ loaderData }: Route.ComponentProps) {
       {/* Background decoration */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent" />
 
-      <Card className="relative w-full max-w-md border-border bg-card backdrop-blur-md animate-fade-in-up">
-        {/* gap-0 + mb-6/mt-2: the login card's header rhythm (24px above the
-            heading, 8px for the title/subtitle pair) — see login.tsx; keep the
+      <Card className="relative w-full max-w-md gap-4 border-border bg-card backdrop-blur-md animate-fade-in-up">
+        {/* gap-0 + mb-4/mt-1: the login card's header rhythm (16px above the
+            heading, 4px for the title/subtitle pair) — see login.tsx; keep the
             three auth pages in step. */}
         <CardHeader className="text-center gap-0">
           {/* Logo */}
@@ -227,17 +227,17 @@ export default function Signup({ loaderData }: Route.ComponentProps) {
               <img
                 src={account.logoUrl}
                 alt={account.name}
-                className="h-12 w-auto mx-auto mb-6 object-contain"
+                className="h-12 w-auto mx-auto mb-4 object-contain"
               />
             </Link>
           ) : (
-            <h2 className="text-primary mb-6">
+            <h2 className="text-primary mb-4">
               {account.name}
             </h2>
           )}
 
           <CardTitle className="text-2xl">Create an account</CardTitle>
-          <p className="text-muted-foreground mt-2">
+          <p className="text-muted-foreground mt-1 leading-6">
             Join us to access exclusive pricing
           </p>
         </CardHeader>
@@ -369,7 +369,12 @@ export default function Signup({ loaderData }: Route.ComponentProps) {
                   className="pl-10 bg-background/50"
                 />
               </div>
-              <p className="text-xs text-muted-foreground">
+              {/* mt-0 + leading-5: this <p> is not the first child of the
+                  space-y-2, so app.css gives it a 24px top margin, and
+                  Tailwind v4 compiles space-y-* inside :where() (zero
+                  specificity) so the intended 8px loses. leading-7 on 12px
+                  text also boxed it at 28px tall. */}
+              <p className="mt-0 text-xs leading-5 text-muted-foreground">
                 Enter your business name to create a company account
               </p>
             </div>
@@ -403,7 +408,7 @@ export default function Signup({ loaderData }: Route.ComponentProps) {
           </Form>
 
           {/* Sign In Link */}
-          <div className="mt-6 text-center text-sm">
+          <div className="mt-4 text-center text-sm">
             <span className="text-muted-foreground">
               Already have an account?{" "}
             </span>

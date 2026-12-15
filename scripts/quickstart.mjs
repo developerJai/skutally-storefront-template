@@ -7,7 +7,8 @@
 //
 //   1. checks the tools (Node 24, pnpm, a git clone of this repository)
 //   2. creates the `production` branch your store lives on
-//   3. asks for your brand: name, logo, favicon, colors, banner
+//   3. asks for your brand: name, logo, favicon, banner. Colors keep the
+//      shipped palette; app/brand.config.ts changes them any time
 //   4. asks for your API credentials, with hidden typing
 //   5. checks the credentials with one signed call to the API, before
 //      anything is written, so a wrong key is fixed on the spot
@@ -47,7 +48,6 @@ const DEFAULT_API_VERSION = "v1";
 
 const LOGO_TYPES = [".svg", ".png", ".jpg", ".jpeg", ".webp"];
 const FAVICON_TYPES = [".svg", ".png", ".ico"];
-const HEX_COLOR = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
 // ============================================
 // Output
@@ -285,8 +285,6 @@ function checkFile(types) {
   };
 }
 
-const checkColor = (answer) => (HEX_COLOR.test(answer) ? null : "Use a hex color like #1a5c57.");
-
 async function askBrand(current) {
   step(3, "Your brand");
   say(dim("  Press Enter to keep the value in [brackets]."));
@@ -315,18 +313,12 @@ async function askBrand(current) {
     checkFile(FAVICON_TYPES),
   );
 
-  say(dim("  Colors: primary is buttons, links and highlights; secondary is muted accents."));
-  say(dim("  Light mode needs darker colors, dark mode needs brighter ones, so text stays readable."));
-  const colors = {
-    light: {
-      primary: await askValid("Light mode primary", checkColor, { fallback: current.colors.light.primary }),
-      secondary: await askValid("Light mode secondary", checkColor, { fallback: current.colors.light.secondary }),
-    },
-    dark: {
-      primary: await askValid("Dark mode primary", checkColor, { fallback: current.colors.dark.primary }),
-      secondary: await askValid("Dark mode secondary", checkColor, { fallback: current.colors.dark.secondary }),
-    },
-  };
+  // Colors are not asked: the store starts on the shipped palette, which is
+  // picked to read well in both modes, and the README's "Customizing your
+  // brand" section shows how to change them in app/brand.config.ts. Whatever
+  // the file holds is kept, so a store that set its own colors keeps them.
+  const colors = current.colors;
+  say(dim("  Colors stay as they are. Change them any time in app/brand.config.ts, see the README."));
 
   const bannerAnswer = await ask("Banner text above the header (type none to hide it)", {
     fallback: current.topBanner ?? "none",
@@ -624,7 +616,7 @@ function parseArgs(argv) {
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   if (options.help) {
-    const header = readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 28);
+    const header = readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 29);
     say(header.map((line) => line.replace(/^\/\/ ?/, "")).join("\n"));
     input.close();
     return;

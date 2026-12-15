@@ -546,11 +546,15 @@ export default function Profile({ loaderData }: Route.ComponentProps) {
                 <div className="flex size-9 items-center justify-center rounded-full bg-secondary">
                   <User className="h-[18px] w-[18px] text-secondary-foreground" />
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[15px] font-medium text-foreground">
+                {/* [&>p]:mt-0 + explicit leading: app.css gives every <p> a 28px
+                    line-height and a 24px top margin when it isn't the first
+                    child, so the subtitle hung 24px under its title instead of
+                    reading as one row. Same fix as the address block below. */}
+                <div className="min-w-0 flex-1 [&>p]:mt-0">
+                  <p className="text-[15px] font-medium leading-5 text-foreground">
                     Personal information
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="mt-0.5 text-xs leading-4 text-muted-foreground">
                     Name, email, and phone
                   </p>
                 </div>
@@ -566,9 +570,12 @@ export default function Profile({ loaderData }: Route.ComponentProps) {
                 <div className="flex size-9 items-center justify-center rounded-full bg-secondary">
                   <Package className="h-[18px] w-[18px] text-secondary-foreground" />
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[15px] font-medium text-foreground">Order history</p>
-                  <p className="text-xs text-muted-foreground">
+                {/* Same [&>p]:mt-0 as the row above — see the note there. */}
+                <div className="min-w-0 flex-1 [&>p]:mt-0">
+                  <p className="text-[15px] font-medium leading-5 text-foreground">
+                    Order history
+                  </p>
+                  <p className="mt-0.5 text-xs leading-4 text-muted-foreground">
                     View past orders
                   </p>
                 </div>

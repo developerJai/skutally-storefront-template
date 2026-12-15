@@ -3,8 +3,10 @@ import { SpinnerGap, CreditCard, LockSimple, ShieldCheck, WarningCircle, CheckCi
 import { Button } from "~/components/ui/button";
 import {
   NORTH_CHECKOUT_ORIGIN,
+  northFieldsFrameHeight,
   northValidationErrors,
   useNorthCheckout,
+  useNorthFieldsHeight,
 } from "./north-checkout-provider";
 import { emptyBody, type JsonBody } from "~/lib/json";
 
@@ -158,6 +160,7 @@ export function NorthCheckoutSection({
   // new card. Lazy initializer so it only seeds from the initial savedCards.
   const [selectedCardId, setSelectedCardId] = useState(() => savedCards[0]?.id ?? "");
   const usingSavedCard = selectedCardId !== "";
+  const fieldsHeight = useNorthFieldsHeight(CONTAINER_ID);
   const sessionTokenRef = useRef<string | null>(null);
   const mountedTotalRef = useRef<number | null>(null);
   // Flips true the moment `checkout.submit()` resolves — North has attempted to
@@ -630,38 +633,30 @@ export function NorthCheckoutSection({
         }
       >
       {/* North serves the card fields from another origin (checkout.north.com) and
-          its checkout.js creates the iframe with inline width/height:100% and NO
-          resize postMessage (its only messages are formPaymentComplete and
-          submitResponse) — so the iframe just fills the container and nothing on
-          our page can measure or reach inside it. The visible height is ours to
-          pick, and picking it short is what hid the postal-code input.
+          its checkout.js creates the iframe with inline width/height — so the
+          iframe just fills the container and nothing on our page can measure or
+          reach inside it. The visible height is ours to pick, and picking it
+          short is what hid the postal-code input.
 
           Same shape as the backoffice's shared/_north_fields_styles: give the
-          iframe far MORE height than North's form can need, so North never draws
-          its own scrollbar, and clip the empty remainder with the container.
+          iframe MORE height than North's form needs, so North never draws its own
+          scrollbar, and clip the empty remainder with the container. Both numbers
+          below derive from one height and must keep their order — the iframe is
+          northFieldsFrameHeight() taller than the box clipping it.
 
-          Height budget, measured off North's rendered form in the tallest
-          configuration we mount — sandbox banner + Apple Pay + Google Pay stacked
-          above the card rows:
+          The visible height comes from useNorthFieldsHeight() — the estimate it
+          starts at, the resize message that replaces it, and why the space above
+          the card rows is not ours to reclaim all live there.
+          <NorthAddCardSection> mounts the SAME hosted form and calls the SAME
+          function, which is the point: the number used to be written out in both
+          files, and this one was once raised while that one was left at 420px,
+          hiding its postal-code input.
 
-            postal-code input, bottom edge   522px
-            North's form card ends            545px
-
-          At 470px the postal row began at 467px, so its label showed and its input
-          fell past the clipped edge. 540px cuts a few pixels INSIDE North's card, just
-          above its bottom edge: that edge is a hairline the card draws for itself, and
-          letting it land mid-box looked like a stray rule. 18px of slack is left under
-          the postal input, and a configuration that renders shorter (no sandbox banner,
-          no wallet buttons) only shows more mat. Overshooting is
-          only cosmetic and undershooting hides an input, so if North's form grows a
-          row (its Checkout Designer config can also add "Name on Card" or a billing
-          address block) this is the number to raise. Shorter configurations — no
-          sandbox banner in production, or a browser offering neither wallet button —
-          just leave space at the bottom, the same trade the backoffice makes.
-
-          <NorthAddCardSection> mounts the SAME hosted form and carries the same
-          number. It was left behind at 420px once already, which hid its
-          postal-code input — raise both together or neither.
+          Still true of both: the vertical space North does NOT fill is only
+          partly ours. Everything above the first card row — the sandbox banner,
+          the wallet buttons, and the gap under them — is the hosted page's own
+          layout, served from another origin; its spacing is a Checkout Designer
+          setting at North, not a stylesheet we can reach.
 
           Width is a plain 100%, and the frame around it is OURS. The old
           calc(100% + 20px) was there to push North's vertical scrollbar into the
@@ -690,7 +685,7 @@ export function NorthCheckoutSection({
 
           North sets width/height inline, hence !important. */}
       <style>{`
-        #${CONTAINER_ID} { width: 100%; height: 540px; box-sizing: border-box; overflow: hidden; }
+        #${CONTAINER_ID} { width: 100%; height: ${fieldsHeight}px; box-sizing: border-box; overflow: hidden; }
         #${CONTAINER_ID} iframe {
           display: block;
           /* Must resolve to a WHOLE number of CSS pixels — see the note above. The
@@ -698,7 +693,7 @@ export function NorthCheckoutSection({
              that support it take the second declaration. */
           width: calc(100% - 12px) !important;
           width: round(down, calc(100% - 12px), 1px) !important;
-          height: 800px !important;
+          height: ${northFieldsFrameHeight(fieldsHeight)}px !important;
           /* Not "margin: 0 auto" (no backticks in here, this is a template
              literal): centring splits the leftover width in half, which
              re-introduces a half pixel the moment the leftover is odd. */

@@ -199,7 +199,9 @@ export function AddAddressModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleCancel}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      {/* sm: prefix required — a bare max-w-* is tailwind-merged over
+          DialogContent's max-w-[calc(100%-2rem)] and costs the mobile gutter. */}
+      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display text-xl">Add New Address</DialogTitle>
           {/* mt-0: DialogDescription renders a <p>, and it is not the first

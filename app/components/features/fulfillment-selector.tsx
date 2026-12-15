@@ -373,8 +373,14 @@ function AddressSelectionDialog({
         onClose();
     };
 
+    // sm:max-w-md, never a bare max-w-md: DialogContent's own
+    // max-w-[calc(100%-2rem)] is what holds the 1rem gutter off each screen edge
+    // on mobile, and cn() runs tailwind-merge — an UNPREFIXED max-w here lands in
+    // the same group and deletes it, leaving w-full to run the dialog edge to
+    // edge. The sm: variant is a separate group, so it caps the width on wider
+    // screens and leaves the gutter intact.
     return (
-        <DialogContent className="max-w-md max-h-[85vh] overflow-hidden flex flex-col">
+        <DialogContent className="sm:max-w-md max-h-[85vh] overflow-hidden flex flex-col">
             <DialogHeader>
                 <DialogTitle className="font-display">Select Delivery Address</DialogTitle>
                 {/* mt-0: DialogDescription renders a <p>, and it is not the first
@@ -384,7 +390,14 @@ function AddressSelectionDialog({
                 <DialogDescription className="mt-0">Choose where you'd like your order delivered</DialogDescription>
             </DialogHeader>
 
-            <div className="flex-1 overflow-y-auto scrollbar-thin py-4 space-y-2">
+            {/* No py-*: DialogContent is a grid with p-6 and gap-4, so py-4 here
+                was added to BOTH of those — 16px on top of the 16px header gap,
+                and 16px on top of the 24px bottom padding, which is why the gap
+                under the last address card was 40px while the left and right
+                sides stayed at 24px. Padding inside an overflow-y-auto box
+                scrolls away with the content anyway; the dialog's own padding is
+                the one that holds. */}
+            <div className="flex-1 overflow-y-auto scrollbar-thin space-y-2">
                 {/* Add Address Button */}
                 {showAddAddress && (
                     <button
@@ -487,11 +500,15 @@ function AddressCard({ address, isSelected, onSelect }: AddressCardProps) {
                 {/* mt-0 on both: when a name renders above, neither <p> is a
                     first child, so the global "p:not(:first-child) { mt-6 }"
                     rule in app.css split the address lines 24px apart. */}
+                {/* leading-relaxed on BOTH lines, not just the first: without it
+                    the second one keeps app.css's prose leading-7, so a 14px
+                    city line sat in a 28px box and the two address lines were
+                    spaced further apart than the name is from the street. */}
                 <p className="mt-0 text-xs sm:text-sm text-muted-foreground leading-relaxed">
                     {address.address1}
                     {address.address2 && `, ${address.address2}`}
                 </p>
-                <p className="mt-0 text-xs sm:text-sm text-muted-foreground">
+                <p className="mt-0 text-xs sm:text-sm text-muted-foreground leading-relaxed">
                     {address.city}, {address.state} {address.zipCode}
                 </p>
             </div>

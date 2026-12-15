@@ -1116,17 +1116,23 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
 
   return (
     <MainLayout hideFooter>
-      <div className="container mx-auto px-4 py-6 sm:py-8 max-w-7xl overflow-x-hidden">
+      <div className="container mx-auto px-4 py-5 lg:py-6 max-w-7xl overflow-x-hidden">
         {/* Header */}
-        <div className="mb-8">
+        <div className="mb-6 sm:mb-8">
+          {/* mb-2 sm:mb-4, and leading-tight on the heading: the measured gap is
+              bigger than the margin, because the h3's text-2xl line box is 32px
+              around ~17px of cap height and parks ~7px of half-leading above the
+              word. On mobile that read as the link floating away from the title
+              it belongs to. Spacing is in the same family as the PDP and order
+              detail back controls. */}
           <Link
             to="/cart"
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-4 group"
+            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-2 sm:mb-4 group"
           >
             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
             <span>Back to Cart</span>
           </Link>
-          <h3>Checkout</h3>
+          <h3 className="leading-tight">Checkout</h3>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-3 min-w-0">
@@ -1153,7 +1159,10 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
                 />
 
                 {/* Map - Always show for consistent UI in both modes */}
-                <div className="pt-2 min-w-0 overflow-hidden">
+                {/* No pt-*: CardContent's space-y-5 already puts 20px between the
+                    selector and the map, so pt-2 stacked another 8px on top of
+                    it and left a 28px band under the pickup address line. */}
+                <div className="min-w-0 overflow-hidden">
                   <CheckoutMap
                     locations={mapLocations}
                     fulfillmentType={fulfillmentType as "pick_up" | "ship"}
@@ -1190,13 +1199,12 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
             {/* Section 3: Shipping Method - Loading State */}
             {fulfillmentType === "ship" && selectedAddressId && isFetchingShippingRates && (
               <Card className="border-border bg-card shadow-sm">
-                {/* No pb-*: see the Payment card header below. */}
-                <CardHeader className="space-y-1">
-                  <CardTitle className="text-xl font-display font-semibold">Shipping Method</CardTitle>
-                  {/* mt-0: not a first child, so the global
-                      "p:not(:first-child) { mt-6 }" rule was stacking 24px on
-                      the header's own title/description gap. */}
-                  <p className="mt-0 text-sm text-muted-foreground">
+                {/* No pb-*, no space-y-*, leading-5 on the description: see the
+                    Payment card header below. text-xl/none, not text-xl: see
+                    the title on the loaded card below. */}
+                <CardHeader>
+                  <CardTitle className="text-xl/none font-display font-semibold">Shipping Method</CardTitle>
+                  <p className="mt-0 text-sm leading-5 text-muted-foreground">
                     Calculating shipping rates...
                   </p>
                 </CardHeader>
@@ -1212,13 +1220,23 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
             {/* Section 3: Shipping Method Selection */}
             {fulfillmentType === "ship" && selectedAddressId && !isFetchingShippingRates && shippingRates.length > 0 && (
               <Card className="border-border bg-card shadow-sm hover:shadow-md transition-shadow">
-                {/* No pb-*: see the Payment card header below. */}
-                <CardHeader className="space-y-1">
-                  <CardTitle className="text-xl font-display font-semibold">Shipping Method</CardTitle>
-                  {/* mt-0: not a first child, so the global
-                      "p:not(:first-child) { mt-6 }" rule was stacking 24px on
-                      the header's own title/description gap. */}
-                  <p className="mt-0 text-sm text-muted-foreground">
+                {/* No pb-*, no space-y-*, leading-5 on the description: see the
+                    Payment card header below.
+
+                    text-xl/none, NOT text-xl: CardTitle's own leading-none is
+                    what keeps the heading's line box down to its text. A bare
+                    text-xl silently deletes it — Tailwind's font-size utilities
+                    carry a default line-height, so tailwind-merge drops the
+                    earlier leading-none from the base class, and the title
+                    renders at line-height 1.75rem on 20px text. The ~4px of
+                    half-leading that adds above the glyphs sits on top of the
+                    card's py-6, which is why this box read as having more space
+                    over "Shipping Method" than under the last rate. The /none
+                    modifier sets size and leading in one class, so there is
+                    nothing left for the merge to resolve. */}
+                <CardHeader>
+                  <CardTitle className="text-xl/none font-display font-semibold">Shipping Method</CardTitle>
+                  <p className="mt-0 text-sm leading-5 text-muted-foreground">
                     Select your preferred delivery speed
                   </p>
                 </CardHeader>
@@ -1310,19 +1328,27 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
               {/* No pb-*: Card's own flex gap-6 already separates header from
                   content, so pb-5 stacked 20px on that 24px gap and left 44px
                   of dead space under the heading. Same on every header card on
-                  this page — change them together or the page loses its rhythm. */}
-              <CardHeader className="space-y-1">
-                <CardTitle className="text-xl font-display font-semibold mb-0">Payment</CardTitle>
+                  this page — change them together or the page loses its rhythm.
+
+                  No space-y-1 either: CardHeader is a GRID, so its own gap-1.5
+                  spaces the title from the description and space-y-1's margin
+                  just added 4px to it.
+
+                  leading-5 on the description for the same reason the mt-0 is
+                  there — app.css styles every <p> as prose (leading-7, and
+                  mt-6 when it isn't a first child). The 28px line box on 14px
+                  text put ~7px of half-leading above AND below the text, which
+                  read as a gap under the heading and another one over the card
+                  content. mt-0 alone only fixed the first of those. */}
+              <CardHeader>
+                <CardTitle className="text-xl/none font-display font-semibold mb-0">Payment</CardTitle>
                 {!isFulfillmentComplete ? (
-                  // mt-0 to match the unlocked branch below: without it the
-                  // global "p:not(:first-child) { mt-6 }" drops this 24px away
-                  // from the Payment heading.
-                  <p className="mt-0 text-sm text-muted-foreground flex items-center gap-2">
+                  <p className="mt-0 flex items-center gap-2 text-sm leading-5 text-muted-foreground">
                     <LockSimple className="h-4 w-4" />
                     Complete delivery details to proceed with payment
                   </p>
                 ) : (
-                  <p className="text-sm text-muted-foreground mt-0">
+                  <p className="mt-0 text-sm leading-5 text-muted-foreground">
                     Choose your payment method
                   </p>
                 )}
@@ -1613,7 +1639,7 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
                   grid-rows-[auto_auto] left an empty second row whose 6px gap
                   still counted underneath it. */}
               <CardHeader className="grid-rows-[auto]">
-                <CardTitle className="text-xl font-display font-semibold flex items-center justify-between">
+                <CardTitle className="text-xl/none font-display font-semibold flex items-center justify-between">
                   <span>Order Summary</span>
                   {isUpdatingCart && (
                     <SpinnerGap className="h-4 w-4 animate-spin text-primary" />

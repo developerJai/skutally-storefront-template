@@ -278,6 +278,10 @@ export function Header() {
     return location.pathname.startsWith(path);
   };
 
+  // The account trigger doubles as the Profile nav entry on desktop, so it
+  // picks up the same selected treatment the NavItems use.
+  const isProfileActive = isActive("/profile");
+
   return (
     <header
       className={cn(
@@ -392,14 +396,19 @@ export function Header() {
                 <DropdownMenuTrigger asChild>
                   <button
                     aria-label={`Account menu for ${displayName}`}
+                    aria-current={isProfileActive ? "page" : undefined}
                     className={cn(
                       "flex items-center gap-2 rounded-full pl-1 pr-3 py-1 transition-colors duration-200",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
                       // Company context keeps its resting brand tint; only the
                       // hover is unified, so the trigger still reads as "you
-                      // are acting as a company" at rest.
-                      isCompanyContext && "bg-primary/10",
-                      HEADER_HOVER
+                      // are acting as a company" at rest. On /profile the
+                      // selected surface takes over, since the trigger is this
+                      // page's nav entry and has to match the other items.
+                      isCompanyContext && !isProfileActive && "bg-primary/10",
+                      isProfileActive
+                        ? "bg-input/90 text-foreground shadow-sm"
+                        : HEADER_HOVER
                     )}
                   >
                     <Avatar className="h-8 w-8">
@@ -418,8 +427,21 @@ export function Header() {
                         </>
                       ) : (
                         <>
-                          <User className="h-3.5 w-3.5 text-foreground/80 shrink-0" />
-                          <span className="text-sm text-foreground/80 truncate">
+                          <User
+                            className={cn(
+                              "h-3.5 w-3.5 shrink-0",
+                              isProfileActive ? "text-foreground" : "text-foreground/80"
+                            )}
+                            weight={isProfileActive ? "fill" : "regular"}
+                          />
+                          <span
+                            className={cn(
+                              "text-sm truncate",
+                              isProfileActive
+                                ? "text-foreground font-medium"
+                                : "text-foreground/80"
+                            )}
+                          >
                             {userName}
                           </span>
                         </>

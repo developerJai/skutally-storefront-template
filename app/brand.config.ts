@@ -58,7 +58,8 @@ export interface BrandColorPair {
 }
 
 // These are shipped placeholders so a fresh copy visibly asks to be rebranded.
-// Run `pnpm quickstart` to set your store name, logo, colors and banner.
+// Run `pnpm quickstart` to set your store name, logo and banner; edit the
+// `colors` below by hand to change the palette.
 export const brand: BrandDefinition = {
   name: "Your Company Name",
   logo: "/brand/logo.svg",

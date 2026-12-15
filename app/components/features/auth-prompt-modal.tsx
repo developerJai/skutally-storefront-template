@@ -33,7 +33,9 @@ export function AuthPromptModal({
 }: AuthPromptModalProps) {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+      {/* sm: prefix required — a bare max-w-* is tailwind-merged over
+          DialogContent's max-w-[calc(100%-2rem)] and costs the mobile gutter. */}
+      <DialogContent className="sm:max-w-md">
         <DialogHeader className="text-center">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
             <MapPin className="h-8 w-8 text-primary" weight="fill" />

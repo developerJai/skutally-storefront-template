@@ -23,7 +23,7 @@ Check, and fix with the person where you can:
 5. **Brand assets.** You can help here:
    - **Logo**: SVG or PNG (also JPG, WebP). Convert other formats, trim empty margins, and for a PNG aim for about 512 px wide. A logo that is dark on a transparent background is hard to see in dark mode, which is the default; the script asks for an optional dark-mode logo right after the light one, so help them make a light variant for it (or a padded background). Pressing Enter there reuses the one logo in both modes.
    - **Favicon**: SVG, PNG or ICO, square, readable at 32 px. Often a simplified mark of the logo.
-   - **Colors**: four hex codes, a primary and a secondary for light mode and for dark mode. Primary is buttons, links and highlights. Check contrast before suggesting: light mode needs a darker primary (at least 4.5:1 against white), dark mode a brighter one (at least 4.5:1 against near-black). Give the hex codes and say why.
+   - **Colors**: the script does not ask for colors, the store starts on the shipped palette. When the person wants their own, help them AFTER the script ran, by editing `colors` in `app/brand.config.ts`: a primary and a secondary hex code per mode. Primary is buttons, links and highlights. Check contrast before suggesting: light mode needs a darker primary (at least 4.5:1 against white), dark mode a brighter one (at least 4.5:1 against near-black). Give the hex codes and say why.
    - **Banner**: one short line of plain text above the header (a phone number, a shipping offer), or none. HTML shows as typed.
 
 ## Running it

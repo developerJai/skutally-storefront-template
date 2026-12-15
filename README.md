@@ -53,14 +53,12 @@ The script guides you through setup step by step. It asks for your brand and API
 | 2 | Logo file path (SVG or PNG) | No | `/path/to/logo.svg` |
 | 3 | Dark-mode logo file path (optional; Enter reuses the light logo) | No | `/path/to/logo-dark.svg` |
 | 4 | Favicon file path (SVG, PNG, or ICO) | No | `/path/to/favicon.ico` |
-| 5 | Light mode primary color | No | `#1a5c57` |
-| 6 | Light mode secondary color | No | `#696969` |
-| 7 | Dark mode primary color | No | `#f5c518` |
-| 8 | Dark mode secondary color | No | `#94A3B8` |
-| 9 | Banner text (or `none` to hide) | No | "Free shipping on orders over $50" |
-| 10 | API address | No | `https://api.skutally.com/storefront` |
-| 11 | Storefront API key | **Yes** | (hidden) |
-| 12 | Storefront signing secret | **Yes** | (hidden) |
+| 5 | Banner text (or `none` to hide) | No | "Free shipping on orders over $50" |
+| 6 | API address | No | `https://api.skutally.com/storefront` |
+| 7 | Storefront API key | **Yes** | (hidden) |
+| 8 | Storefront signing secret | **Yes** | (hidden) |
+
+Brand colors are not asked: your store starts on the shipped palette, which reads well in both light and dark mode. Change them any time in `app/brand.config.ts` — see [Customizing your brand](#customizing-your-brand-after-setup).
 
 **What it writes for you:**
 

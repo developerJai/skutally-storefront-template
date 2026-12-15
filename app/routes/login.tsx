@@ -72,13 +72,14 @@ export default function Login({ loaderData }: Route.ComponentProps) {
       {/* Background decoration */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent" />
 
-      <Card className="relative w-full max-w-md border-border bg-card backdrop-blur-md animate-fade-in-up">
+      <Card className="relative w-full max-w-md gap-4 border-border bg-card backdrop-blur-md animate-fade-in-up">
         {/* gap-0 so the margins below are the whole story: the header's own
             gap-1.5 stacked onto them and left the card with three different
-            rhythm values (logo->title 22px, title->desc 14px, everything else
-            24px). Now: 24px above the heading, 8px for the title/subtitle
-            pair, 24px everywhere else. Signup and verify share this header —
-            keep the three in step. */}
+            rhythm values. Now: 16px above the heading, 4px for the
+            title/subtitle pair, and the card's gap-4 to the form. leading-6
+            on the subtitle drops the global `p` rule's leading-7, whose half
+            leading padded both sides of it. Signup and verify share this
+            header — keep the three in step. */}
         <CardHeader className="text-center gap-0">
           {/* Logo */}
           {account?.logoUrl ? (
@@ -86,17 +87,17 @@ export default function Login({ loaderData }: Route.ComponentProps) {
               <img
                 src={account.logoUrl}
                 alt={account.name}
-                className="h-12 w-auto mx-auto mb-6 object-contain"
+                className="h-12 w-auto mx-auto mb-4 object-contain"
               />
             </Link>
           ) : (
-            <h2 className="text-primary mb-6 text-2xl font-bold">
+            <h2 className="text-primary mb-4 text-2xl font-bold">
               {account.name}
             </h2>
           )}
 
           <CardTitle className="text-2xl">Welcome back</CardTitle>
-          <p className="text-muted-foreground mt-2">
+          <p className="text-muted-foreground mt-1 leading-6">
             Enter your email to receive a sign-in code
           </p>
         </CardHeader>
@@ -150,7 +151,7 @@ export default function Login({ loaderData }: Route.ComponentProps) {
           </Form>
 
           {/* Sign Up Link */}
-          <div className="mt-6 text-center text-sm">
+          <div className="mt-4 text-center text-sm">
             <span className="text-muted-foreground">
               Don't have an account?{" "}
             </span>

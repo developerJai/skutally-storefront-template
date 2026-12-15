@@ -225,9 +225,9 @@ export default function VerifyEmail({ loaderData }: Route.ComponentProps) {
       {/* Background decoration */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent" />
 
-      <Card className="relative w-full max-w-md border-border bg-card backdrop-blur-md animate-fade-in-up">
-        {/* gap-0 + mb-6/mt-2: the login card's header rhythm (24px above the
-            heading, 8px for the title/subtitle pair) — see login.tsx; keep the
+      <Card className="relative w-full max-w-md gap-4 border-border bg-card backdrop-blur-md animate-fade-in-up">
+        {/* gap-0 + mb-4/mt-1: the login card's header rhythm (16px above the
+            heading, 4px for the title/subtitle pair) — see login.tsx; keep the
             three auth pages in step. */}
         <CardHeader className="text-center gap-0">
           {/* Logo */}
@@ -235,16 +235,16 @@ export default function VerifyEmail({ loaderData }: Route.ComponentProps) {
             <img
               src={account.logoUrl}
               alt={account.name}
-              className="h-12 w-auto mx-auto mb-6 object-contain"
+              className="h-12 w-auto mx-auto mb-4 object-contain"
             />
           ) : (
-            <h2 className="text-primary mb-6">
+            <h2 className="text-primary mb-4">
               {account.name}
             </h2>
           )}
 
           <CardTitle className="text-2xl">Check your email</CardTitle>
-          <p className="text-muted-foreground mt-2">
+          <p className="text-muted-foreground mt-1 leading-6">
             If an account exists for{" "}
             <span className="font-medium text-foreground">{email}</span>, we've
             sent a 6-digit code. Enter it below to sign in.

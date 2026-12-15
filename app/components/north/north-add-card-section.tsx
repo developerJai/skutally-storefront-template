@@ -3,7 +3,12 @@ import { SpinnerGap, LockSimple, WarningCircle, Plus } from "@phosphor-icons/rea
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
-import { northValidationErrors, useNorthCheckout } from "./north-checkout-provider";
+import {
+  northFieldsFrameHeight,
+  northValidationErrors,
+  useNorthCheckout,
+  useNorthFieldsHeight,
+} from "./north-checkout-provider";
 import { emptyBody, type JsonBody } from "~/lib/json";
 
 // The container North mounts its hosted card iframe into. Deliberately NOT the
@@ -49,6 +54,7 @@ export function NorthAddCardSection({
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const sessionTokenRef = useRef<string | null>(null);
+  const fieldsHeight = useNorthFieldsHeight(CONTAINER_ID);
 
   const createStorageSession = useCallback(async (): Promise<string> => {
     const response = await fetch("/api/payment-methods", {
@@ -183,28 +189,22 @@ export function NorthAddCardSection({
         </div>
       )}
 
-      {/* North serves the fields from another origin (checkout.north.com) and its
-          checkout.js sizes the iframe inline with NO resize postMessage — nothing
-          on our page can reach inside to measure it or hide its scrollbars. The
-          iframe gets far more height than its content needs, so North never draws a
-          scrollbar in the first place, and the clip box picks what is visible.
+      {/* North serves the fields from another origin (checkout.north.com), so
+          nothing on our page can reach inside to measure the form or hide its
+          scrollbars. The iframe gets more height than its content can need, so
+          North never draws a scrollbar in the first place, and the clip box picks
+          what is visible — hence the two heights below, which must stay in that
+          order: the iframe is held a fixed margin TALLER than the box clipping it.
 
-          THE CLIP HEIGHT IS THE SAME BUDGET AS <NorthCheckoutSection> — the two
-          mount the same hosted form, so change both or neither. The long version of
-          the reasoning lives there; the short version:
-
-            tallest config (sandbox banner + Apple Pay + Google Pay above the card
-            rows) — postal-code input bottom 522px, North's form card ends 545px.
-
-          This panel sat at 420px while its sibling was raised to 540px, which is
+          THE CLIP HEIGHT COMES FROM useNorthFieldsHeight(), shared with
+          <NorthCheckoutSection> — the two mount the same hosted form, and this
+          panel once sat at 420px while its sibling was raised to 540px, which is
           what hid the postal-code input: measured in the dialog at its real width
           (512px wide, 464px of content), with both wallet buttons and no sandbox
           banner, North's rows have a 108px pitch and the postal input ends 467px
-          down — its label rendered and its input fell past the clipped edge.
-
-          Undershooting hides an input; overshooting only shows more of North's own
-          page under the form. So if their Checkout Designer config grows a row
-          ("Name on Card", a billing-address block), this is the number to raise.
+          down — its label rendered and its input fell past the clipped edge. One
+          shared function is what keeps that from happening again; the budget and
+          its measurements are documented there.
 
           WIDTH AND MAT are the checkout section's whole-pixel recipe, which this
           panel used to be missing — that's what "the modal is not displaying
@@ -223,12 +223,12 @@ export function NorthAddCardSection({
 
           North sets width/height inline, hence !important. */}
       <style>{`
-        #${CONTAINER_ID} { width: 100%; height: 540px; box-sizing: border-box; overflow: hidden; }
+        #${CONTAINER_ID} { width: 100%; height: ${fieldsHeight}px; box-sizing: border-box; overflow: hidden; }
         #${CONTAINER_ID} iframe {
           display: block;
           width: calc(100% - 12px) !important;
           width: round(down, calc(100% - 12px), 1px) !important;
-          height: 800px !important;
+          height: ${northFieldsFrameHeight(fieldsHeight)}px !important;
           margin-left: 6px;
           border: 0;
         }

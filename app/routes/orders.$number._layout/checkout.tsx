@@ -540,7 +540,7 @@ export default function OrderCheckout({ loaderData, params }: Route.ComponentPro
 
   return (
     <MainLayout hideFooter>
-      <div className="container mx-auto px-4 py-6 sm:py-8">
+      <div className="container mx-auto px-4 py-5 lg:py-6">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">

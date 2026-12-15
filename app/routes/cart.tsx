@@ -603,7 +603,9 @@ export default function Cart({ loaderData }: Route.ComponentProps) {
                     - Unauthenticated: Proceed to Checkout takes full width
                       (Save as Draft is hidden because drafts are per-customer).
                   */}
-                  <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 mt-6">
+                  {/* mt-4, not mt-6: keeps the gap after Estimated Total on the
+                      same 16px rhythm as the heading (mb-4) and separator (my-4). */}
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 mt-4">
                     <Button
                       size="lg"
                       className={cn(
